@@ -20,26 +20,82 @@ hide empty members
 ' (Putting the parent/interface on the LEFT of the arrow keeps it on top, which
 '  is the convention used in these notes.)
 
-abstract class Item {
-  - title : String
-  - catalogueNumber : String
-  + getTitle() : String
-  + getCatalogueNumber() : String
+enum ItemType {
+  BOOK
+  DVD
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+interface Borrowable {
+  + getLoanPeriodDays() : int
+}
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+class BorrowableItem {
+  - loanPeriodDays : int
+  + getLoanPeriodDays() : int
+}
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+class ReferenceOnlyItem
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+class Member {
+  - memberNumber : String
+  - lateFee : BigDecimal
+  + getMemberNumber() : String
+  + clearLateFee() : void
+}
 
-' TODO: add the arrows between all of your types.
+class Librarian {
+  + addItem(library : Library, item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
+
+class Library {
+  + login(memberNumber : String) : Member
+  + addItem(item : Item) : void
+  + borrow(member : Member, item : BorrowableItem) : Loan
+  + placeHold(member : Member, item : BorrowableItem) : Hold
+}
+
+class Loan {
+  - borrowedOn : LocalDate
+  - dueDate : LocalDate
+  - returnedOn : LocalDate
+}
+
+class Hold {
+  - placedOn : LocalDate
+}
+
+Item <|-- BorrowableItem
+Item <|-- ReferenceOnlyItem
+Borrowable <|.. BorrowableItem
+
+Library "1" -- "0..*" Item : catalogues
+Library "1" -- "0..*" Member : registers
+Library "1" -- "0..*" Loan : records
+Library "1" -- "0..*" Hold : manages
+
+Member "1" -- "0..*" Loan : borrows through
+BorrowableItem "1" -- "0..*" Loan : loan history
+
+Member "1" -- "0..*" Hold : places
+BorrowableItem "1" -- "0..*" Hold : requested item
+
+Librarian ..> Library : adds items
+Librarian ..> Member : waives fee
+
+note right of BorrowableItem
+  BOOK: 21-day loan period
+  DVD: 7-day loan period
+  At most one active loan per item.
+end note
+
+note right of Hold
+  A hold may be placed only
+  while the item is on loan.
+end note
+
+note left of Item
+  Catalogue numbers are unique.
+end note
 
 @enduml

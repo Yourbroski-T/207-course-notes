@@ -45,7 +45,7 @@ public class Gotchas {
       copy[i] = grid[i].clone();
     }
 
-    return grid.clone();
+    return copy;
   }
 
   /**
